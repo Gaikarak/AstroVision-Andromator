@@ -8,7 +8,7 @@ from vision_agent import VisionAgent
 
 # ==================== Configuration ====================
 
-MOONDREAM_API_KEY = "REDACTED"
+MOONDREAM_API_KEY = ""
 INTELLIGENT_MODE = True  # Enable intelligent features (Moondream reasoning)
 
 # ==================== FastAPI App ====================
