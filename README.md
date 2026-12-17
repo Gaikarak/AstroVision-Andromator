@@ -1,4 +1,4 @@
-# Manava for Mobile 🤖📱
+# AstroVision-Andromator
 
 **Pure vision-based Android automation with Moondream AI**
 
@@ -6,13 +6,13 @@ Clean, production-ready architecture for intelligent mobile test automation.
 
 ---
 
-## 🎯 What It Does
+## What It Does
 
 Executes natural language test cases on Android devices using:
 - **Moondream** for screen reading and understanding
 - **UIAutomator2** for device control and actions
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -38,7 +38,7 @@ Executes natural language test cases on Android devices using:
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Prerequisites
 
@@ -75,7 +75,7 @@ python main_vision.py
 
 ---
 
-## 📖 Usage
+## Usage
 
 ### Run Test Cases
 
@@ -126,7 +126,7 @@ python main_vision.py
 
 ---
 
-## 🧩 Code Structure
+## Code Structure
 
 ```
 manava/
@@ -150,9 +150,9 @@ manava/
 
 ---
 
-## 🎨 Features
+## Features
 
-### ✨ Intelligent Mode
+### Intelligent Mode
 
 Automatically navigates to find elements:
 
@@ -161,7 +161,7 @@ Automatically navigates to find elements:
 3. **Auto-Navigation** - Executes suggested action
 4. **Retry** - Locates element after navigation
 
-### 📊 Statistics Tracking
+### Statistics Tracking
 
 Detailed metrics:
 - API calls (query/point/reasoning)
@@ -170,7 +170,7 @@ Detailed metrics:
 - Auto-navigation counts
 - Performance timing
 
-### 🛡️ Robust Error Handling
+### Robust Error Handling
 
 - Automatic retries (3 attempts)
 - Graceful degradation
@@ -179,7 +179,7 @@ Detailed metrics:
 
 ---
 
-## 🧪 Example Test Cases
+## Example Test Cases
 
 ### Simple Navigation
 ```json
@@ -222,7 +222,7 @@ Detailed metrics:
 
 ---
 
-## 🔧 Advanced Usage
+## Advanced Usage
 
 ### Direct Agent Usage
 
@@ -260,24 +260,24 @@ The `DeviceController` intelligently parses natural language:
 
 ---
 
-## 🎯 Why This Architecture?
+## Why This Architecture?
 
 ### Before (Monolithic)
-- ❌ 1100+ line single file
-- ❌ Mixed responsibilities
-- ❌ Hard to test
-- ❌ Code duplication
+- 1100+ line single file
+- Mixed responsibilities
+- Hard to test
+- Code duplication
 
 ### After (Clean OOP)
-- ✅ 4 focused modules (~300 lines each)
-- ✅ Single responsibility
-- ✅ Easy to test
-- ✅ No duplication
-- ✅ Production-ready
+- 4 focused modules (~300 lines each)
+- Single responsibility
+- Easy to test
+- No duplication
+- Production-ready
 
 ---
 
-## 📦 Dependencies
+## Dependencies
 
 ```
 fastapi         # REST API server
@@ -291,7 +291,7 @@ No heavy dependencies. No LLM needed. Pure vision intelligence.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 This is a production-ready, clean architecture. When extending:
 
@@ -303,13 +303,13 @@ This is a production-ready, clean architecture. When extending:
 
 ---
 
-## 📄 License
+## License
 
 MIT License - Use freely for any purpose.
 
 ---
 
-## 🙏 Credits
+## Credits
 
 - **Moondream AI** - Vision intelligence
 - **UIAutomator2** - Android automation
@@ -317,6 +317,6 @@ MIT License - Use freely for any purpose.
 
 ---
 
-**Built with ❤️ for intelligent mobile automation**
+**Built with for intelligent mobile automation**
 
 *Pure vision. Clean code. Production ready.*
