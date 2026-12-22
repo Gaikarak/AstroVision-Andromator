@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install (no phone is needed: tests use a recording fake device)
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        shell: bash
+        run: python -m pytest -v -ra 2>&1 | tee test-run.txt
+      - name: Publish to the job summary
+        if: always()
+        shell: bash
+        run: |
+          { echo "### Test run (Python ${{ matrix.python-version }})"; echo '```'; tail -n 40 test-run.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
