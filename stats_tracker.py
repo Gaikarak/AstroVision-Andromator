@@ -161,12 +161,12 @@ class StatsTracker:
         
         total_detections = self.get_total_detections()
         if total_detections > 0:
-            print(f"\n📊 Element Detection:")
+            print("\n📊 Element Detection:")
             print(f"   🔮 Moondream: {self.moondream_detections}/{total_detections} ({self.moondream_detections/total_detections*100:.1f}%)")
             print(f"   🤖 UIAutomator2: {self.uiautomator_detections}/{total_detections} ({self.uiautomator_detections/total_detections*100:.1f}%)")
         
         if self.moondream_reasoning_calls > 0 or self.auto_navigations > 0:
-            print(f"\n🧠 Intelligence:")
+            print("\n🧠 Intelligence:")
             print(f"   💭 Reasoning Calls: {self.moondream_reasoning_calls}")
             print(f"   🔄 Auto-Navigations: {self.auto_navigations}")
             print(f"   📡 Total API Calls: {self.get_total_api_calls()}")

@@ -1,6 +1,5 @@
 """FastAPI Server for Pure Moondream Vision Intelligence."""
 
-import os
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -100,7 +99,7 @@ def get_current_screen():
             }
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to capture screen: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to capture screen: {str(e)}") from e
 
 @app.get("/parse_screen_llm")
 def parse_screen_for_llm():
@@ -132,7 +131,7 @@ def parse_screen_for_llm():
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to parse screen: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to parse screen: {str(e)}") from e
 
 @app.post("/run_test")
 def run_test(request: TestRequest):
@@ -172,7 +171,7 @@ def run_test(request: TestRequest):
         return result
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Test execution failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Test execution failed: {str(e)}") from e
 
 @app.post("/query_screen")
 def query_screen(question: str):
@@ -205,7 +204,7 @@ def query_screen(question: str):
             }
             
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}") from e
 
 # ==================== Main ====================
 
