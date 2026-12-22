@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .env
 *.log
+current_screen.png
+current_hierarchy.xml

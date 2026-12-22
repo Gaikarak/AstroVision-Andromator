@@ -46,3 +46,9 @@ def device_calls():
 
     ctl = DeviceController()
     return ctl, ctl.device
+
+
+@pytest.fixture(autouse=True)
+def _isolated_cwd(tmp_path, monkeypatch):
+    """The agent writes current_screen.png and current_hierarchy.xml to the working directory."""
+    monkeypatch.chdir(tmp_path)
