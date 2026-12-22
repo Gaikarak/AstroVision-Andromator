@@ -1,226 +1,139 @@
-"""FastAPI Server for Pure Moondream Vision Intelligence."""
+"""FastAPI server for AstroVision-Andromator: vision-based Android test automation."""
 
+import os
 from typing import List, Optional
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+from step_intent import classify
 from vision_agent import VisionAgent
 
 # ==================== Configuration ====================
 
-MOONDREAM_API_KEY = ""
-INTELLIGENT_MODE = True  # Enable intelligent features (Moondream reasoning)
+MOONDREAM_API_KEY = os.environ.get("MOONDREAM_API_KEY", "")
+INTELLIGENT_MODE = os.environ.get("INTELLIGENT_MODE", "1") != "0"  # auto-navigation and reasoning
+HOST = os.environ.get("HOST", "127.0.0.1")  # the API controls a phone and has no auth: bind locally by default
+PORT = int(os.environ.get("PORT", "8001"))
 
 # ==================== FastAPI App ====================
 
 app = FastAPI(
-    title="Manava for Mobile",
-    description="Pure vision-based automation: Moondream for 100% screen parsing, UIAutomator2 for actions only",
-    version="5.0.0"
+    title="AstroVision-Andromator",
+    description="Vision-based Android test automation: Moondream reads the screen, UIAutomator2 acts",
+    version="5.0.0",
 )
 
-# Initialize Vision Agent
-try:
-    agent = VisionAgent(
-        moondream_api_key=MOONDREAM_API_KEY,
-        intelligent_mode=INTELLIGENT_MODE
-    )
-    print("✅ Vision Agent initialized successfully")
-except Exception as e:
-    print(f"❌ Failed to initialize Vision Agent: {e}")
-    agent = None
+
+def _init_agent():
+    """Returns (agent, reason). The agent is None when it cannot start, with the reason."""
+    if not MOONDREAM_API_KEY:
+        return None, "MOONDREAM_API_KEY is not set"
+    try:
+        return VisionAgent(moondream_api_key=MOONDREAM_API_KEY, intelligent_mode=INTELLIGENT_MODE), ""
+    except Exception as e:  # device not connected, adb problems, ...
+        return None, f"could not start the agent: {e}"
+
+
+agent, agent_error = _init_agent()
+
+
+def _require_agent() -> VisionAgent:
+    if agent is None:
+        raise HTTPException(status_code=503, detail=f"Vision agent not initialized: {agent_error}")
+    return agent
+
 
 # ==================== API Schemas ====================
+
 
 class TestRequest(BaseModel):
     app_name: Optional[str] = "Unknown App"
     steps: List[str]
-    execute: bool = True
+    execute: bool = True  # false: dry run, report how each step would be interpreted
+
 
 # ==================== Endpoints ====================
 
+
 @app.get("/")
 def root():
-    """Root endpoint with API information."""
     return {
-        "message": "Pure Moondream Vision Intelligence API",
+        "name": "AstroVision-Andromator",
         "version": "5.0.0",
-        "architecture": {
-            "approach": "Pure Vision Intelligence",
-            "perception": "Moondream /v1/query (sees and understands screen)",
-            "reasoning": "Moondream /v1/query (decides navigation based on what it sees)",
-            "location": "Moondream /v1/point (finds element coordinates)",
-            "actions": "UIAutomator2 (clicks, swipes, typing)",
-            "flow": "screenshot → Moondream analyzes → navigates if needed → locates → action"
-        },
-        "advantages": {
-            "single_api": "One API sees everything - no blind LLM guessing",
-            "visual_reasoning": "Moondream SEES the screen when making decisions",
-            "auto_navigation": "Automatically finds elements even if not visible",
-            "accurate": "Vision-based reasoning > text-based guessing",
-            "simpler": "Pure Moondream - no extra LLM needed",
-            "cheaper": "Single API, fewer calls"
-        },
-        "agent_status": "ready" if agent else "not initialized",
+        "agent_status": "ready" if agent else f"not initialized: {agent_error}",
+        "flow": "screenshot -> Moondream reads the screen -> locate element -> UIAutomator2 acts",
         "endpoints": {
-            "POST /run_test": "Execute test case with natural language steps",
-            "GET /health": "Check agent status",
-            "GET /screen": "Get current screenshot",
-            "POST /query_screen": "Query screen with custom question"
-        }
+            "POST /run_test": "Run a test case written as natural-language steps (execute=false for a dry run)",
+            "GET /health": "Agent and device status",
+            "GET /screen": "Capture the current screen",
+            "POST /query_screen": "Ask Moondream a question about the current screen",
+        },
     }
+
 
 @app.get("/health")
 def health_check():
-    """Check if agent is ready."""
-    if not agent:
-        raise HTTPException(status_code=503, detail="Vision Agent not initialized")
-    
+    a = _require_agent()
+    width, height = a.device.get_screen_size()
     return {
         "status": "healthy",
-        "agent": "ready",
-        "device_connected": agent.device is not None,
-        "screen_size": f"{agent.screen_width}x{agent.screen_height}"
+        "device_connected": a.device.device is not None,
+        "screen_size": f"{width}x{height}",
     }
+
 
 @app.get("/screen")
 def get_current_screen():
-    """Capture and return current screen info."""
-    if not agent:
-        raise HTTPException(status_code=503, detail="Vision Agent not initialized")
-    
+    a = _require_agent()
     try:
-        screenshot_path = agent.capture_screen()
+        width, height = a.device.get_screen_size()
         return {
             "success": True,
-            "screenshot_path": screenshot_path,
-            "screen_size": {
-                "width": agent.screen_width,
-                "height": agent.screen_height
-            }
+            "screenshot_path": a.get_current_screen(),
+            "screen_size": {"width": width, "height": height},
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to capture screen: {str(e)}") from e
+        raise HTTPException(status_code=500, detail=f"Failed to capture screen: {e}") from e
 
-@app.get("/parse_screen_llm")
-def parse_screen_for_llm():
-    """
-    Parse screen into structured JSON optimized for LLM consumption.
-    
-    Returns organized data with:
-    - app_context: App name, screen type, purpose
-    - interactive_elements: Structured list of clickable/typeable elements
-    - visible_content: Key text visible on screen
-    - metadata: Technical info
-    
-    Perfect for sending to GPT-4, Claude, or other LLMs to decide actions.
-    """
-    if not agent:
-        raise HTTPException(status_code=503, detail="Vision Agent not initialized")
-    
-    try:
-        # Capture current screen
-        agent.capture_screen()
-        
-        # Parse with Moondream
-        result = agent.parse_screen_for_llm()
-        
-        if not result.get("success"):
-            raise HTTPException(status_code=500, detail=result.get("error", "Screen parsing failed"))
-        
-        return result
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to parse screen: {str(e)}") from e
 
 @app.post("/run_test")
 def run_test(request: TestRequest):
-    """
-    Execute a test case with natural language steps.
-    
-    Example:
-    {
-        "app_name": "Snapchat",
-        "steps": [
-            "click camera button",
-            "take a photo",
-            "click send button",
-            "select friend john",
-            "click send"
-        ],
-        "execute": true
-    }
-    """
-    if not agent:
-        raise HTTPException(status_code=503, detail="Vision Agent not initialized")
-    
+    """Run a test case, e.g. {"app_name": "Notes", "steps": ["click new note", "type Meeting notes", "press back"]}."""
     if not request.steps:
         raise HTTPException(status_code=400, detail="At least one step is required")
-    
+
+    if not request.execute:  # dry run: needs neither a phone nor an API key
+        plan = []
+        for step in request.steps:
+            intent = classify(step)
+            plan.append({"step": step, "action": intent.kind, "needs_location": intent.needs_location})
+        return {"status": "dry_run", "app_name": request.app_name, "plan": plan}
+
+    a = _require_agent()
     try:
-        # Convert request to dict
-        test_case = {
-            "app_name": request.app_name,
-            "steps": request.steps,
-            "execute": request.execute
-        }
-        
-        # Run test
-        result = agent.run_test_case(test_case)
-        
-        return result
-        
+        return a.run_test_case({"app_name": request.app_name, "steps": request.steps})
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Test execution failed: {str(e)}") from e
+        raise HTTPException(status_code=500, detail=f"Test execution failed: {e}") from e
+
 
 @app.post("/query_screen")
 def query_screen(question: str):
-    """
-    Ask Moondream a question about the current screen.
-    
-    Example: "What app is currently open?" or "Is there a camera button visible?"
-    """
-    if not agent:
-        raise HTTPException(status_code=503, detail="Vision Agent not initialized")
-    
+    """Ask Moondream a question about the current screen, e.g. "What app is open?"."""
+    a = _require_agent()
     try:
-        # Capture screen
-        screenshot_path = agent.capture_screen()
-        
-        # Query Moondream
-        result = agent.query_moondream(screenshot_path, question)
-        
-        if result.get("success"):
-            return {
-                "success": True,
-                "question": question,
-                "answer": result["answer"]
-            }
-        else:
-            return {
-                "success": False,
-                "question": question,
-                "error": result.get("error", "Unknown error")
-            }
-            
+        answer = a.query_screen(question)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}") from e
+        raise HTTPException(status_code=500, detail=f"Query failed: {e}") from e
+    if answer is None:
+        return {"success": False, "question": question, "error": "Moondream returned no answer"}
+    return {"success": True, "question": question, "answer": answer}
+
 
 # ==================== Main ====================
 
 if __name__ == "__main__":
     import uvicorn
-    
-    print("\n" + "="*80)
-    print("Manava for Mobile Vision-Based Automation")
-    print("="*80)
-    if INTELLIGENT_MODE:
-        print("\n🧠 Mode: INTELLIGENT (Pure Moondream Vision)")
-    else:
-        print("\n🔮 Mode: BASIC (Simple element location only)")
-    print("\n🌐 Starting server at http://localhost:8001")
-    print("📖 API docs at http://localhost:8001/docs")
-    print("\n" + "="*80 + "\n")
-    
-    uvicorn.run(app, host="0.0.0.0", port=8001)
 
+    print(f"AstroVision-Andromator API on http://{HOST}:{PORT} (docs at /docs)")
+    uvicorn.run(app, host=HOST, port=PORT)
