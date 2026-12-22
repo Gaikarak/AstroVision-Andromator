@@ -44,14 +44,14 @@ class VisionAgent:
         self.screenshot_path = "current_screen.png"
         
         # Initialize components (composition, not inheritance!)
-        print("\n🚀 Initializing AstroVision...")
-        print(f"🧠 Intelligent mode: {'ENABLED' if intelligent_mode else 'DISABLED'}\n")
+        print("\nInitializing AstroVision...")
+        print(f"Intelligent mode: {'ENABLED' if intelligent_mode else 'DISABLED'}\n")
         
         self.device = DeviceController()
         self.stats = StatsTracker()
         self.vision = ScreenParser(moondream_api_key, self.stats)
         
-        print("✅ All systems ready!\n")
+        print("All systems ready!\n")
     
     # ==================== Core Workflow ====================
     
@@ -78,8 +78,8 @@ class VisionAgent:
         steps = test_json.get("steps", [])
         
         print(f"\n{'='*80}")
-        print(f"🎬 Starting Test: {app_name}")
-        print(f"📝 Total Steps: {len(steps)}")
+        print(f"Starting Test: {app_name}")
+        print(f"Total Steps: {len(steps)}")
         print(f"{'='*80}\n")
         
         self.stats.start_test()
@@ -95,10 +95,10 @@ class VisionAgent:
                 
                 if success:
                     completed_steps += 1
-                    print(f"✅ Step {idx} completed")
+                    print(f"Step {idx} completed")
                 else:
                     failed_step = step
-                    print(f"❌ Step {idx} failed")
+                    print(f"Step {idx} failed")
                     break
                 
                 # Brief pause between steps
@@ -139,9 +139,9 @@ class VisionAgent:
         """
         try:
             # 1. Capture screen
-            print("📸 Capturing screen...")
+            print("Capturing screen...")
             if not self.device.capture_screen(self.screenshot_path):
-                print("❌ Failed to capture screen")
+                print("Failed to capture screen")
                 return False
             
             # 2. Locate the element, but only for steps that point at something (clicks)
@@ -166,7 +166,7 @@ class VisionAgent:
             return success
             
         except Exception as e:
-            print(f"❌ Step execution error: {e}")
+            print(f"Step execution error: {e}")
             self.stats.record_action(False)
             return False
     
@@ -182,7 +182,7 @@ class VisionAgent:
         Returns:
             {'x': float, 'y': float} or None
         """
-        print("🔍 Locating element...")
+        print("Locating element...")
         return self.vision.locate(self.screenshot_path, step)
     
     def _intelligent_locate(self, step: str, max_retries: int = 3) -> Optional[Dict]:
@@ -191,7 +191,7 @@ class VisionAgent:
         
         Flow:
         1. Check if element visible
-        2. If not visible → Ask Moondream for navigation
+        2. If not visible -> Ask Moondream for navigation
         3. Execute navigation action
         4. Retry location
         5. Repeat up to max_retries
@@ -203,7 +203,7 @@ class VisionAgent:
         Returns:
             {'x': float, 'y': float} or None
         """
-        print("🔍 Intelligent locate (with auto-navigation)...")
+        print("Intelligent locate (with auto-navigation)...")
         
         for attempt in range(max_retries):
             # Try to locate
@@ -214,14 +214,14 @@ class VisionAgent:
             
             # If not found and not last attempt
             if attempt < max_retries - 1:
-                print(f"🤔 Element not found (attempt {attempt + 1}/{max_retries})")
-                print("🧠 Asking Moondream for navigation advice...")
+                print(f"Element not found (attempt {attempt + 1}/{max_retries})")
+                print("Asking Moondream for navigation advice...")
                 
                 # Get navigation suggestion
                 action = self.vision.get_navigation_suggestion(self.screenshot_path, step)
                 
                 if action and "not possible" not in action:
-                    print(f"💡 Moondream suggests: {action}")
+                    print(f"Moondream suggests: {action}")
                     self.stats.record_navigation()
                     
                     # Execute navigation; a suggested click has to be located first
@@ -231,15 +231,15 @@ class VisionAgent:
                         if target:
                             nav_pixels = self.device.convert_normalized_to_pixels(target["x"], target["y"])
                     if self.device.perform_action(action, nav_pixels):
-                        print("✅ Navigation executed")
+                        print("Navigation executed")
                         time.sleep(1)  # Wait for UI to settle
                         
                         # Recapture screen
                         self.device.capture_screen(self.screenshot_path)
                     else:
-                        print("❌ Navigation failed")
+                        print("Navigation failed")
                 else:
-                    print("❌ Moondream says navigation not possible")
+                    print("Moondream says navigation not possible")
                     break
         
         return None

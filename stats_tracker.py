@@ -155,24 +155,24 @@ class StatsTracker:
             app_name: Name of the app being tested
         """
         print(f"\n{'='*80}")
-        print(f"🏁 Test Complete: {app_name}")
-        print(f"✅ Successful: {self.successful_actions}/{self.actions_performed} ({self.get_success_rate():.1f}%)")
-        print(f"❌ Failed: {self.failed_actions}")
+        print(f"Test Complete: {app_name}")
+        print(f"Successful: {self.successful_actions}/{self.actions_performed} ({self.get_success_rate():.1f}%)")
+        print(f"Failed: {self.failed_actions}")
         
         total_detections = self.get_total_detections()
         if total_detections > 0:
-            print("\n📊 Element Detection:")
-            print(f"   🔮 Moondream: {self.moondream_detections}/{total_detections} ({self.moondream_detections/total_detections*100:.1f}%)")
-            print(f"   🤖 UIAutomator2: {self.uiautomator_detections}/{total_detections} ({self.uiautomator_detections/total_detections*100:.1f}%)")
+            print("\nElement Detection:")
+            print(f"   Moondream: {self.moondream_detections}/{total_detections} ({self.moondream_detections/total_detections*100:.1f}%)")
+            print(f"   UIAutomator2: {self.uiautomator_detections}/{total_detections} ({self.uiautomator_detections/total_detections*100:.1f}%)")
         
         if self.moondream_reasoning_calls > 0 or self.auto_navigations > 0:
-            print("\n🧠 Intelligence:")
-            print(f"   💭 Reasoning Calls: {self.moondream_reasoning_calls}")
-            print(f"   🔄 Auto-Navigations: {self.auto_navigations}")
-            print(f"   📡 Total API Calls: {self.get_total_api_calls()}")
+            print("\nIntelligence:")
+            print(f"   Reasoning Calls: {self.moondream_reasoning_calls}")
+            print(f"   Auto-Navigations: {self.auto_navigations}")
+            print(f"   Total API Calls: {self.get_total_api_calls()}")
         
         if self.get_duration() > 0:
-            print(f"\n⏱️  Duration: {self.get_duration():.1f}s")
+            print(f"\nDuration: {self.get_duration():.1f}s")
         
         print(f"{'='*80}\n")
     

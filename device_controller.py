@@ -34,16 +34,16 @@ class DeviceController:
         """Connect to Android device."""
         try:
             self.device = u2.connect()
-            print(f"✅ Device connected: {self.device.info}")
+            print(f"Device connected: {self.device.info}")
             
             # Get actual screen dimensions
             window_size = self.device.window_size()
             self.screen_width = window_size[0]
             self.screen_height = window_size[1]
-            print(f"📱 Screen: {self.screen_width}x{self.screen_height}")
+            print(f"Screen: {self.screen_width}x{self.screen_height}")
             
         except Exception as e:
-            print(f"❌ Device connection failed: {e}")
+            print(f"Device connection failed: {e}")
             raise
     
     # ==================== Screen Capture ====================
@@ -61,10 +61,10 @@ class DeviceController:
         try:
             screenshot = self.device.screenshot()
             screenshot.save(save_path)
-            print(f"📸 Screenshot: {save_path}")
+            print(f"Screenshot: {save_path}")
             return True
         except Exception as e:
-            print(f"❌ Screenshot failed: {e}")
+            print(f"Screenshot failed: {e}")
             return False
     
     def dump_hierarchy(self) -> str:
@@ -78,10 +78,10 @@ class DeviceController:
             xml_content = self.device.dump_hierarchy()
             with open(self.hierarchy_path, 'w', encoding='utf-8') as f:
                 f.write(xml_content)
-            print(f"🌳 Hierarchy: {self.hierarchy_path}")
+            print(f"Hierarchy: {self.hierarchy_path}")
             return self.hierarchy_path
         except Exception as e:
-            print(f"❌ Hierarchy dump failed: {e}")
+            print(f"Hierarchy dump failed: {e}")
             return None
     
     # ==================== Actions ====================
@@ -99,10 +99,10 @@ class DeviceController:
         """
         try:
             self.device.click(x, y)
-            print(f"👆 Clicked: ({x}, {y})")
+            print(f"Clicked: ({x}, {y})")
             return True
         except Exception as e:
-            print(f"❌ Click failed: {e}")
+            print(f"Click failed: {e}")
             return False
     
     def type_text(self, text: str) -> bool:
@@ -117,10 +117,10 @@ class DeviceController:
         """
         try:
             self.device.send_keys(text)
-            print(f"⌨️  Typed: {text}")
+            print(f"Typed: {text}")
             return True
         except Exception as e:
-            print(f"❌ Typing failed: {e}")
+            print(f"Typing failed: {e}")
         return False
     
     def scroll(self, direction: str = "down") -> bool:
@@ -159,10 +159,10 @@ class DeviceController:
                     0.3
                 )
             
-            print(f"📜 Scrolled: {direction}")
+            print(f"Scrolled: {direction}")
             return True
         except Exception as e:
-            print(f"❌ Scroll failed: {e}")
+            print(f"Scroll failed: {e}")
             return False
     
     def swipe(self, direction: str) -> bool:
@@ -189,10 +189,10 @@ class DeviceController:
         """
         try:
             self.device.press(key)
-            print(f"🔘 Pressed: {key}")
+            print(f"Pressed: {key}")
             return True
         except Exception as e:
-            print(f"❌ Key press failed: {e}")
+            print(f"Key press failed: {e}")
             return False
     
     # ==================== Utilities ====================

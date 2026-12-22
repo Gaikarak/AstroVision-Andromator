@@ -86,7 +86,7 @@ class ScreenParser:
                 return answer
             
         except Exception as e:
-            print(f"❌ Moondream query error (attempt {retry}): {e}")
+            print(f"Moondream query error (attempt {retry}): {e}")
             
             if retry < 3:
                 import time
@@ -145,13 +145,13 @@ class ScreenParser:
                 # Moondream returns [x, y] array
                 if 'point' in result and isinstance(result['point'], list) and len(result['point']) == 2:
                     x, y = result['point']
-                    print(f"✅ Moondream located: '{element_description}' at ({x:.3f}, {y:.3f})")
+                    print(f"Moondream located: '{element_description}' at ({x:.3f}, {y:.3f})")
                     return {"x": x, "y": y}
                 
                 return None
             
         except Exception as e:
-            print(f"❌ Moondream locate error (attempt {retry}): {e}")
+            print(f"Moondream locate error (attempt {retry}): {e}")
             
             if retry < 3:
                 import time
