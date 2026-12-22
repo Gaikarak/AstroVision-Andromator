@@ -13,7 +13,8 @@ Handles all physical device interactions:
 import time
 import uiautomator2 as u2
 from typing import Tuple, Optional
-import re
+
+from step_intent import classify
 
 
 class DeviceController:
@@ -221,80 +222,36 @@ class DeviceController:
     
     def perform_action(self, step: str, pixel_coords: Optional[Tuple[int, int]] = None) -> bool:
         """
-        Intelligently perform action based on step description.
-        
+        Perform one step ("click ...", "type ...", "scroll down", "press back", "wait 3").
+
         Args:
-            step: Natural language step (e.g., "click search", "type hello", "scroll down")
+            step: Natural language step
             pixel_coords: Coordinates for click actions
-            
+
         Returns:
             Success status
         """
         try:
-            step_lower = step.lower()
-            
-            # Type/Input action
-            if "type" in step_lower or "input" in step_lower or "enter" in step_lower:
-                text = self._extract_text(step)
-                if text:
-                    return self.type_text(text)
-                return False
-            
-            # Scroll/Swipe action
-            elif "scroll" in step_lower or "swipe" in step_lower:
-                direction = "down"  # default
-                if "up" in step_lower:
-                    direction = "up"
-                elif "left" in step_lower:
-                    direction = "left"
-                elif "right" in step_lower:
-                    direction = "right"
-                return self.scroll(direction)
-            
-            # Back/Home key press
-            elif "press" in step_lower or "back" in step_lower:
-                if "back" in step_lower:
-                    return self.press_key("back")
-                elif "home" in step_lower:
-                    return self.press_key("home")
-                elif "enter" in step_lower:
-                    return self.press_key("enter")
-                return False
-            
-            # Wait action
-            elif "wait" in step_lower:
-                seconds = self._extract_wait_time(step)
-                self.wait(seconds)
-                print(f"⏳ Waited {seconds}s")
-                return True
-            
-            # Default: Click action
-            else:
-                if pixel_coords:
-                    x, y = pixel_coords
-                    return self.click(x, y)
-                return False
-                
-        except Exception as e:
-            print(f"❌ Action failed: {e}")
-            return False
-    
-    def _extract_text(self, step: str) -> Optional[str]:
-        """Extract text to type from step."""
-        step_lower = step.lower()
-        keywords = ["type ", "input ", "enter ", "text "]
-        
-        for keyword in keywords:
-            if keyword in step_lower:
-                idx = step_lower.index(keyword) + len(keyword)
-                text = step[idx:].strip()
-                return text.replace(" and press enter", "").replace(" and send", "").strip()
-        return None
-    
-    def _extract_wait_time(self, step: str) -> float:
-        """Extract wait duration from step."""
-        match = re.search(r'wait\s+(\d+)', step.lower())
-        if match:
-            return float(match.group(1))
-        return 2.0  # default
+            intent = classify(step)
 
+            if intent.kind == "type":
+                if not intent.text:
+                    return False
+                ok = self.type_text(intent.text)
+                return self.press_key("enter") if ok and intent.submit else ok
+            if intent.kind == "scroll":
+                return self.scroll(intent.direction)
+            if intent.kind == "key":
+                return self.press_key(intent.key)
+            if intent.kind == "wait":
+                self.wait(intent.seconds)
+                print(f"Waited {intent.seconds}s")
+                return True
+            if pixel_coords:  # click
+                x, y = pixel_coords
+                return self.click(x, y)
+            return False
+
+        except Exception as e:
+            print(f"Action failed: {e}")
+            return False

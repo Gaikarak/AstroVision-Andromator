@@ -18,6 +18,7 @@ import time
 from device_controller import DeviceController
 from screen_parser import ScreenParser
 from stats_tracker import StatsTracker
+from step_intent import classify
 
 
 class VisionAgent:
@@ -43,7 +44,7 @@ class VisionAgent:
         self.screenshot_path = "current_screen.png"
         
         # Initialize components (composition, not inheritance!)
-        print("\n🚀 Initializing Manava for Mobile...")
+        print("\n🚀 Initializing AstroVision...")
         print(f"🧠 Intelligent mode: {'ENABLED' if intelligent_mode else 'DISABLED'}\n")
         
         self.device = DeviceController()
@@ -143,26 +144,15 @@ class VisionAgent:
                 print("❌ Failed to capture screen")
                 return False
             
-            # 2. Locate element
+            # 2. Locate the element, but only for steps that point at something (clicks)
             coords = None
-            
-            # Check if this is a non-visual action (scroll, back, wait)
-            step_lower = step.lower()
-            if any(cmd in step_lower for cmd in ["scroll", "swipe", "back", "home", "wait"]):
-                # Direct action, no location needed
-                pass
-            else:
-                # Need to locate element
-                if self.intelligent_mode:
-                    coords = self._intelligent_locate(step)
-                else:
-                    coords = self._basic_locate(step)
-                
-                if coords is None and "type" not in step_lower:
-                    print(f"❌ Could not locate element for: {step}")
+            if classify(step).needs_location:
+                coords = self._intelligent_locate(step) if self.intelligent_mode else self._basic_locate(step)
+                if coords is None:
+                    print(f"Could not locate element for: {step}")
                     self.stats.record_action(False)
                     return False
-            
+
             # 3. Perform action
             pixel_coords = None
             if coords:
@@ -234,8 +224,13 @@ class VisionAgent:
                     print(f"💡 Moondream suggests: {action}")
                     self.stats.record_navigation()
                     
-                    # Execute navigation
-                    if self.device.perform_action(action):
+                    # Execute navigation; a suggested click has to be located first
+                    nav_pixels = None
+                    if classify(action).needs_location:
+                        target = self.vision.locate(self.screenshot_path, action)
+                        if target:
+                            nav_pixels = self.device.convert_normalized_to_pixels(target["x"], target["y"])
+                    if self.device.perform_action(action, nav_pixels):
                         print("✅ Navigation executed")
                         time.sleep(1)  # Wait for UI to settle
                         
