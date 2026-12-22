@@ -43,14 +43,14 @@ class VisionAgent:
         self.screenshot_path = "current_screen.png"
         
         # Initialize components (composition, not inheritance!)
-        print(f"\n🚀 Initializing Manava for Mobile...")
+        print("\n🚀 Initializing Manava for Mobile...")
         print(f"🧠 Intelligent mode: {'ENABLED' if intelligent_mode else 'DISABLED'}\n")
         
         self.device = DeviceController()
         self.stats = StatsTracker()
         self.vision = ScreenParser(moondream_api_key, self.stats)
         
-        print(f"✅ All systems ready!\n")
+        print("✅ All systems ready!\n")
     
     # ==================== Core Workflow ====================
     
