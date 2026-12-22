@@ -290,33 +290,11 @@ class VisionAgent:
 # ==================== Quick Testing ====================
 
 if __name__ == "__main__":
-    print("""
-    ╔══════════════════════════════════════════════════════════════════════════════╗
-    ║                         MANAVA FOR MOBILE v5.0                               ║
-    ║                     Pure Vision-Based Android Automation                     ║
-    ╚══════════════════════════════════════════════════════════════════════════════╝
-    
-    Architecture:
-    ✓ DeviceController (UIAutomator2) - Physical actions
-    ✓ ScreenParser (Moondream) - Visual intelligence  
-    ✓ StatsTracker - Metrics & analytics
-    ✓ VisionAgent - Orchestration
-    
-    Clean Code:
-    ✓ Single responsibility per component
-    ✓ Pure composition (no inheritance)
-    ✓ No code duplication
-    ✓ Production-ready structure
-    """)
-    
-    # Example usage
-    MOONDREAM_API_KEY = "REDACTED"
-    
-    agent = VisionAgent(moondream_api_key=MOONDREAM_API_KEY, intelligent_mode=True)
-    
-    print("\n✅ Agent ready for testing!")
-    print("\nRun with FastAPI:")
-    print("  python main_vision.py")
-    print("\nOr test directly:")
-    print("  python test_intelligent_moondream.py")
+    import os
 
+    api_key = os.environ.get("MOONDREAM_API_KEY")
+    if not api_key:
+        raise SystemExit("Set MOONDREAM_API_KEY in the environment first.")
+
+    agent = VisionAgent(moondream_api_key=api_key, intelligent_mode=True)
+    print("Agent ready. Run the API with: python main_vision.py")
