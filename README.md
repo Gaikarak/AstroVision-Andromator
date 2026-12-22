@@ -1,5 +1,7 @@
 # AstroVision-Andromator
 
+[![CI](https://github.com/Gaikarak/AstroVision-Andromator/actions/workflows/ci.yml/badge.svg)](https://github.com/Gaikarak/AstroVision-Andromator/actions/workflows/ci.yml)
+
 **Pure vision-based Android automation with Moondream AI**
 
 Clean, production-ready architecture for intelligent mobile test automation.
@@ -58,11 +60,13 @@ pip install -r requirements.txt
 
 ### 3. Configure
 
-Get your [Moondream API key](https://moondream.ai/) and update `main_vision.py`:
+Get a [Moondream API key](https://moondream.ai/) and export it. The key is read from the environment and is never stored in the code:
 
-```python
-MOONDREAM_API_KEY = "your_key_here"
+```bash
+export MOONDREAM_API_KEY=your_key_here     # PowerShell: $env:MOONDREAM_API_KEY = "your_key_here"
 ```
+
+Optional: `INTELLIGENT_MODE=0` turns off auto-navigation, `HOST` (default `127.0.0.1`) and `PORT` (default `8001`) set the bind address. The API controls a phone and has no authentication, so it listens on localhost unless you change `HOST`.
 
 ### 4. Run
 
@@ -70,7 +74,14 @@ MOONDREAM_API_KEY = "your_key_here"
 # Start API server
 python main_vision.py
 
-# Server runs at http://localhost:8001
+# Server runs at http://localhost:8001 (docs at /docs)
+```
+
+Dry run, which needs no phone and no key, shows how each step is interpreted:
+
+```bash
+curl -X POST localhost:8001/run_test -H "content-type: application/json" \
+  -d '{"steps": ["click back arrow", "type hi and press enter", "wait 2"], "execute": false}'
 ```
 
 ---
@@ -122,19 +133,23 @@ python main_vision.py
 
 - **GET** `/` - API information
 - **GET** `/health` - Agent status
-- **GET** `/screen` - Current screenshot
+- **GET** `/screen` - Capture the current screen
+- **POST** `/query_screen?question=...` - Ask Moondream about the current screen
 
 ---
 
 ## Code Structure
 
 ```
-manava/
+AstroVision-Andromator/
 ├── vision_agent.py          # Main orchestrator
+├── step_intent.py           # Step text -> structured intent (verb-first)
 ├── device_controller.py     # UIAutomator2 actions
 ├── screen_parser.py         # Moondream vision
 ├── stats_tracker.py         # Metrics tracking
 ├── main_vision.py           # FastAPI server
+├── tests/                   # Fake phone + scripted vision client, no hardware needed
+├── docs/proof/              # Recorded test run
 ├── requirements.txt         # Dependencies
 └── README.md               # You are here
 ```
@@ -231,7 +246,7 @@ from vision_agent import VisionAgent
 
 # Initialize
 agent = VisionAgent(
-    moondream_api_key="your_key",
+    moondream_api_key=os.environ["MOONDREAM_API_KEY"],
     intelligent_mode=True
 )
 
@@ -320,3 +335,19 @@ MIT License - Use freely for any purpose.
 **Built with for intelligent mobile automation**
 
 *Pure vision. Clean code. Production ready.*
+
+---
+
+## Evidence
+
+CI runs the suite on Python 3.11 and 3.12 with no phone and no API key: a recording fake stands in for the device and a scripted client for Moondream, so every run exercises the real orchestration code. The recorded run is in [`docs/proof/test-run.txt`](docs/proof/test-run.txt).
+
+What the tests pin down:
+
+- **Step interpretation** (`step_intent.py`): steps are classified by their verb. `click back arrow`, `click center button` and `click home tab` are clicks; `type ... and press enter` types and then presses Enter; typing steps spend no Moondream locate call.
+- **Moondream client**: request shape and auth header, image resized to 1080 px JPEG, retry up to 3 times, malformed or missing points handled.
+- **Agent flow**: a run stops at the first failed step and reports it; a missing element triggers a navigation suggestion and a retry; a suggested click is located before it is tapped.
+- **API**: `/health`, `/screen`, `/query_screen` and `/run_test` against a fake agent, a clear 503 when no key is configured, and the localhost bind.
+- **Console output** is plain ASCII, checked against a strict cp1252 stream, because an emoji in a `print` raises on a Windows console and was counted as a failed step.
+
+Real-device runs are not part of CI. Fixes that came out of writing these tests are listed in the merged pull requests.
