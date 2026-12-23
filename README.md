@@ -351,3 +351,5 @@ What the tests pin down:
 - **Console output** is plain ASCII, checked against a strict cp1252 stream, because an emoji in a `print` raises on a Windows console and was counted as a failed step.
 
 Real-device runs are not part of CI. Fixes that came out of writing these tests are listed in the merged pull requests.
+
+<a href="https://github.com/Gaikarak"><img src="https://raw.githubusercontent.com/Gaikarak/relapse/main/docs/images/signature.svg" alt="Designed and developed by Ak" width="260"></a>
